@@ -1,4 +1,5 @@
 import threading
+import random
 from datetime import date
 from typing import Dict, List, Optional
 
@@ -36,6 +37,12 @@ class AccountManager:
                 if acc.get("posts_today", 0) < limit:
                     available.append(dict(acc))
             return available
+
+    def get_account(self) -> Optional[Dict]:
+        available = self.available_accounts()
+        if not available:
+            return None
+        return random.choice(available)
 
     def increment_post(self, username: str) -> None:
         with self._lock:

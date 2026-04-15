@@ -61,10 +61,11 @@ class SchedulerService:
         self.logger.info("Scheduler stopped")
 
     def enqueue_manual_post(self, text: str) -> None:
-        accounts = self.account_manager.available_accounts()
+        account = self.account_manager.get_account()
+        if not account:
+            return
         with self._queue_lock:
-            for acc in accounts:
-                self._queue_by_user.setdefault(acc["username"], []).append(text)
+            self._queue_by_user.setdefault(account["username"], []).append(text)
 
     def _schedule_loop(self) -> None:
         while not self.stop_event.is_set():
@@ -96,10 +97,11 @@ class SchedulerService:
         src_text = f"{news['title']} {news['description']}"
         tweet = self.ai_generator.generate_tweet(src_text)
 
-        accounts = self.account_manager.available_accounts()
+        account = self.account_manager.get_account()
+        if not account:
+            return
         with self._queue_lock:
-            for acc in accounts:
-                self._queue_by_user.setdefault(acc["username"], []).append(tweet)
+            self._queue_by_user.setdefault(account["username"], []).append(tweet)
 
     def _pick_fresh_news(self) -> Optional[Dict[str, str]]:
         for item in self.rss_parser.all_news():
@@ -125,10 +127,16 @@ class SchedulerService:
             if not account:
                 continue
 
-            ok = self.twitter_client.post_tweet(account, post_text)
+            post_with_suffix = f"{post_text} #{random.randint(1000, 9999)}"
+            if self.stop_event.wait(random.randint(30, 120)):
+                break
+            ok = self.twitter_client.post_tweet(account, post_with_suffix)
             if ok:
                 self.account_manager.increment_post(username)
-                self.last_posts.insert(0, {"username": username, "text": post_text, "ts": datetime.now().isoformat(timespec="seconds")})
+                self.last_posts.insert(
+                    0,
+                    {"username": username, "text": post_with_suffix, "ts": datetime.now().isoformat(timespec="seconds")},
+                )
                 self.last_posts = self.last_posts[:50]
             else:
                 err = f"post failed for {username}"

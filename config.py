@@ -17,8 +17,18 @@ AI_KEYS = {
 }
 
 # Example account format:
-# {"username": "acc1", "password": "...", "status": "new", "active": True}
+# {
+#   "username": "acc1",
+#   "api_key": "...",
+#   "api_secret": "...",
+#   "access_token": "...",
+#   "access_token_secret": "...",
+#   "proxy": "http://user:pass@ip:port",
+#   "status": "new",
+#   "active": True
+# }
 ACCOUNTS = []
+TEST_MODE = os.getenv("TEST_MODE", "true").lower() in {"1", "true", "yes", "on"}
 
 POST_LIMITS = {
     "new": 4,
