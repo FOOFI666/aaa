@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #111; color: #fff; }
+    .box { width: 320px; margin: 120px auto; padding: 24px; background: #1e1e1e; border-radius: 8px; }
+    input { width: 100%; margin: 8px 0; padding: 10px; }
+    button { width: 100%; padding: 10px; background: #0ea5e9; color: white; border: none; }
+    .err { color: #ef4444; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Twitter AI Panel</h2>
+    {% if error %}<p class="err">{{ error }}</p>{% endif %}
+    <form method="post">
+      <input name="username" placeholder="Username" required />
+      <input name="password" type="password" placeholder="Password" required />
+      <button type="submit">Login</button>
+    </form>
+  </div>
+</body>
+</html>
