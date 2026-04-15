@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #0f172a; color: #e2e8f0; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .card { background: #1e293b; padding: 16px; border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border-bottom: 1px solid #334155; text-align: left; padding: 6px; font-size: 14px; }
+    button { margin-right: 8px; padding: 8px 12px; }
+    textarea { width: 100%; min-height: 80px; }
+  </style>
+</head>
+<body>
+  <h1>Twitter AI Autoposting Panel</h1>
+  <p>System status: <b>{{ 'RUNNING' if running else 'STOPPED' }}</b></p>
+  <form method="post" action="/start" style="display:inline"><button type="submit">Start</button></form>
+  <form method="post" action="/stop" style="display:inline"><button type="submit">Stop</button></form>
+  <a href="/logs" target="_blank">View logs</a> | <a href="/logout">Logout</a>
+
+  <div class="grid" style="margin-top:20px;">
+    <div class="card">
+      <h3>Accounts</h3>
+      <table>
+        <tr><th>Username</th><th>Status</th><th>Active</th><th>Posts Today</th><th>Last Error</th></tr>
+        {% for a in accounts %}
+        <tr>
+          <td>{{ a.username }}</td>
+          <td>{{ a.status }}</td>
+          <td>{{ a.active }}</td>
+          <td>{{ a.posts_today }}</td>
+          <td>{{ a.last_error }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Manual Posting</h3>
+      <form method="post" action="/manual_post">
+        <textarea name="text" maxlength="280" placeholder="Write tweet text"></textarea>
+        <button type="submit">Post to available accounts</button>
+      </form>
+
+      <h3>Recent Posts</h3>
+      <ul>
+        {% for p in posts %}
+        <li>[{{ p.ts }}] <b>{{ p.username }}</b>: {{ p.text }}</li>
+        {% endfor %}
+      </ul>
+
+      <h3>Errors</h3>
+      <ul>
+        {% for e in errors %}
+        <li>{{ e }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</body>
+</html>
